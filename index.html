@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SAA-C03 Practice – original questions</title>
+    <meta name="description" content="Practice app for the AWS Certified Solutions Architect – Associate (SAA-C03) exam with original questions and explanations." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Danh sách câu hỏi">
+        <div class="brand">
+          <div class="brand-mark">SAA</div>
+          <div>
+            <h1>SAA-C03 Practice</h1>
+            <p id="questionCount">Đang tải câu hỏi...</p>
+          </div>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="Chế độ">
+          <button id="practiceModeBtn" data-mode="practice" role="tab" type="button">Luyện tập</button>
+          <button id="examModeBtn" data-mode="exam" role="tab" type="button">Thi thử</button>
+        </div>
+
+        <div data-view="practice">
+          <div class="progress-card">
+            <div class="score-row">
+              <span>Tiến độ</span>
+              <strong id="progressText">0/0</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="progressFill"></div>
+            </div>
+            <div class="mini-stats">
+              <span><b id="correctCount">0</b> đúng</span>
+              <span><b id="wrongCount">0</b> sai</span>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Tìm câu hỏi</span>
+            <input id="searchInput" type="search" placeholder="Nhập số câu hoặc từ khóa" />
+          </label>
+
+          <div class="filter-tabs" role="tablist" aria-label="Bộ lọc câu hỏi">
+            <button class="active" data-filter="all" type="button">Tất cả</button>
+            <button data-filter="unanswered" type="button">Chưa làm</button>
+            <button data-filter="wrong" type="button">Sai</button>
+            <button data-filter="correct" type="button">Đúng</button>
+          </div>
+
+          <div id="questionGrid" class="question-grid" aria-label="Chọn câu hỏi"></div>
+        </div>
+
+        <p class="disclaimer">
+          Câu hỏi tự soạn dựa trên tài liệu công khai của AWS, không phải đề thi thật.
+          Dự án cá nhân, không liên kết với Amazon Web Services.
+        </p>
+
+        <div data-view="exam" hidden>
+          <div class="progress-card">
+            <div class="score-row">
+              <span id="examSideLabel">Độ phủ bộ đề</span>
+              <strong id="examSideValue">0/0</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="examProgressFill"></div>
+            </div>
+            <div id="examSideStats" class="mini-stats"></div>
+          </div>
+
+          <div id="reviewTabs" class="review-tabs" role="tablist" aria-label="Lọc câu khi xem lại" hidden>
+            <button data-review-filter="all" type="button">Tất cả</button>
+            <button data-review-filter="wrong" type="button">Sai</button>
+            <button data-review-filter="skipped" type="button">Bỏ trống</button>
+            <button data-review-filter="correct" type="button">Đúng</button>
+            <button data-review-filter="flagged" type="button">Đánh dấu</button>
+          </div>
+
+          <div id="examLegend" class="grid-legend"></div>
+          <div id="examGrid" class="question-grid" aria-label="Chọn câu trong đề"></div>
+          <p id="examGridEmpty" class="grid-empty" hidden>Không có câu nào trong mục này.</p>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <div data-view="practice">
+          <header class="topbar">
+            <div>
+              <p class="eyebrow">AWS Certified Solutions Architect Associate</p>
+              <h2 id="questionTitle">Question</h2>
+            </div>
+            <div class="top-actions">
+              <button id="resetBtn" class="ghost-btn" type="button">Làm lại</button>
+            </div>
+          </header>
+
+          <section class="quiz-panel" aria-live="polite">
+            <div class="question-meta">
+              <span id="modePill">Một đáp án</span>
+              <span id="domainPill">Domain</span>
+            </div>
+
+            <p id="questionText" class="question-text"></p>
+            <div id="answers" class="answers"></div>
+
+            <div id="resultBox" class="result-box" hidden></div>
+
+            <div class="controls">
+              <button id="prevBtn" class="secondary-btn" type="button">Trước</button>
+              <button id="checkBtn" class="primary-btn" type="button" hidden>Chấm đáp án</button>
+              <button id="nextBtn" class="primary-btn" type="button">Tiếp</button>
+            </div>
+          </section>
+        </div>
+
+        <div data-view="exam" hidden>
+          <div class="sticky-bar">
+            <header class="topbar">
+              <div>
+                <p id="examEyebrow" class="eyebrow">Thi thử ngẫu nhiên</p>
+                <h2 id="examTitle">Đề thi thử</h2>
+              </div>
+              <div class="top-actions">
+                <span id="examTimer" class="timer-pill" role="timer" hidden></span>
+                <button id="pauseBtn" class="ghost-btn" type="button" hidden>Tạm dừng</button>
+                <button id="submitExamBtn" class="primary-btn" type="button" hidden>Nộp bài</button>
+                <button id="backBtn" class="ghost-btn" type="button" hidden>Quay lại</button>
+                <button id="retakeBtn" class="ghost-btn" type="button" hidden>Làm lại đề này</button>
+                <button id="newExamBtn" class="primary-btn" type="button" hidden>Làm đề mới</button>
+              </div>
+            </header>
+          </div>
+
+          <section id="examStart" class="quiz-panel start-panel">
+            <div class="exam-facts">
+              <div><b id="examSizeFact">65</b><span>câu hỏi ngẫu nhiên</span></div>
+              <div><b id="examMinutesFact">130</b><span>phút làm bài</span></div>
+              <div><b id="examPassFact">72%</b><span>để đạt</span></div>
+            </div>
+            <p id="examRuleText" class="start-note"></p>
+            <p class="start-note">
+              Trong lúc làm bài sẽ không hiện đáp án. Có thể đánh dấu câu để xem lại và tạm dừng khi cần. Hết giờ hệ
+              thống tự nộp bài. Mọi đề đã thi đều xem lại được đáp án và làm lại được trong phần lịch sử; làm lại
+              sẽ lưu đáp án của lần mới nhất.
+            </p>
+            <div class="controls">
+              <button id="startExamBtn" class="primary-btn" type="button">Bắt đầu làm bài</button>
+            </div>
+
+            <div id="historyBlock" class="history" hidden>
+              <h3>Lịch sử thi</h3>
+              <div class="history-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ngày thi</th>
+                      <th>Điểm</th>
+                      <th>Thời gian</th>
+                      <th>Kết quả</th>
+                      <th><span class="sr-only">Thao tác</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section id="examSummary" class="summary-card" hidden>
+            <div id="scoreRing" class="score-ring">
+              <b id="summaryPercent">0%</b>
+            </div>
+            <div class="summary-body">
+              <div class="summary-head">
+                <span id="summaryVerdict" class="verdict"></span>
+                <span id="summaryDate" class="summary-date"></span>
+                <span id="summaryAttempt" class="summary-attempt" hidden></span>
+              </div>
+              <div class="summary-stats">
+                <span class="stat good"><b id="summaryCorrect">0</b> đúng</span>
+                <span class="stat bad"><b id="summaryWrong">0</b> sai</span>
+                <span class="stat"><b id="summaryUnanswered">0</b> bỏ trống</span>
+                <span class="stat flag"><b id="summaryFlagged">0</b> đánh dấu</span>
+                <span class="stat"><b id="summaryTime">0:00</b> làm bài</span>
+              </div>
+              <p id="summaryNote" class="summary-note"></p>
+            </div>
+          </section>
+
+          <section id="examPaused" class="quiz-panel paused-panel" hidden>
+            <div class="paused-icon" aria-hidden="true"><i></i><i></i></div>
+            <h3>Bài thi đang tạm dừng</h3>
+            <p>Đồng hồ đã dừng và câu hỏi được ẩn đi. Thời gian còn lại: <b id="pausedRemaining">0:00</b></p>
+            <button id="resumeBtn" class="primary-btn" type="button">Tiếp tục làm bài</button>
+          </section>
+
+          <section id="examQuestionPanel" class="quiz-panel" aria-live="polite" hidden>
+            <div class="question-meta">
+              <span id="examModePill">Một đáp án</span>
+              <span id="examNumberPill">Câu gốc</span>
+              <span id="examFlagPill" class="flag-pill" hidden>Đã đánh dấu</span>
+            </div>
+
+            <p id="examQuestionText" class="question-text"></p>
+            <div id="examAnswers" class="answers"></div>
+
+            <div id="examResultBox" class="result-box" hidden></div>
+
+            <div class="controls">
+              <button id="examPrevBtn" class="secondary-btn" type="button">Trước</button>
+              <button id="flagBtn" class="ghost-btn flag-btn" type="button">Đánh dấu xem lại</button>
+              <button id="examNextBtn" class="primary-btn" type="button">Tiếp</button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="app.js"></script>
+    <script src="exam-deck.js"></script>
+    <script src="exam.js"></script>
+  </body>
+</html>
